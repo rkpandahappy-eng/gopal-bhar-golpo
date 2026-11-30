@@ -18,7 +18,7 @@ const h = (v) =>
   String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 let S = null; // { repo, sha, data: { or: {stories}, en: {stories} } }
-let lang = location.hash === '#en' ? 'en' : 'bn';
+let lang = { '#en': 'en', '#feedback': 'feedback' }[location.hash] || 'bn';
 let dirty = false;
 let password = '';
 try { password = sessionStorage.getItem('admin_pw') || ''; } catch { /* private mode */ }
@@ -85,7 +85,7 @@ async function start() {
     $('#live').textContent = s.email === 'admin' ? 'Signed in' : s.email;
     $('#live').hidden = false;
     $('#tabs').hidden = false;
-    showList();
+    show();
   } catch (e) {
     if (e.code === 'not_signed_in') return showSignIn(e.auth);
     app.innerHTML = `<div class="errors">Could not open the admin panel: ${h(e.code)} ${h(e.message)}</div>`;
@@ -128,8 +128,13 @@ document.addEventListener('click', (e) => {
   dirty = false;
   lang = a.dataset.tab;
   history.replaceState(null, '', `#${lang}`);
-  showList();
+  show();
 });
+
+/** Shows the open tab: a story list, or the readers' feedback. */
+function show() {
+  return lang === 'feedback' ? showFeedback() : showList();
+}
 
 function markTabs() {
   for (const a of document.querySelectorAll('[data-tab]')) {
@@ -162,6 +167,54 @@ function showList() {
   $('#add').onclick = () => showForm(null);
   for (const li of app.querySelectorAll('li[data-id]')) {
     li.onclick = () => showForm(S.data[lang].stories.find((s) => s.id === Number(li.dataset.id)));
+  }
+}
+
+// ---------------------------------------------------------------- feedback
+
+async function showFeedback() {
+  markTabs();
+  app.innerHTML = '<p class="muted center">Loading…</p>';
+  let d;
+  try {
+    d = await api('admin/feedback');
+  } catch (e) {
+    app.innerHTML = `<div class="errors">${e.code === 'db_missing'
+      ? 'The feedback database is not connected yet.'
+      : `Could not load feedback: ${h(e.code)}`}</div>`;
+    return;
+  }
+  const when = (iso) => new Date(iso).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+  const name = (m) => `${h(m.title || m.story)} <span class="muted small">(${h(m.story)})</span>`;
+  app.innerHTML = `
+    <div class="hint">Messages readers sent from the app. Only you can see them. The app never sends readers' names or phone numbers.</div>
+    <div class="card">
+      <h2>Messages <span class="badge">${d.messages.length}</span></h2>
+      ${d.messages.length ? `<ul class="list fb">${d.messages.map((m) => `
+        <li><div class="names">
+          <div class="date">${h(when(m.created))} · ${name(m)}${m.app ? ` · app ${h(m.app)}` : ''}</div>
+          <div class="msg">${h(m.message)}</div></div>
+          <button class="danger" data-del="${m.id}" title="Delete this message">🗑</button>
+        </li>`).join('')}</ul>`
+        : '<p class="muted">No messages yet.</p>'}
+    </div>
+    <div class="card">
+      <h2>Most liked stories</h2>
+      ${d.liked.length ? `<table class="liked"><tr><th>Story</th><th>😂</th><th>❤️</th></tr>${d.liked.map((r) => `
+        <tr><td>${name(r)}</td><td>${r.laugh}</td><td>${r.love}</td></tr>`).join('')}</table>`
+        : '<p class="muted">No reactions yet.</p>'}
+    </div>`;
+  for (const b of app.querySelectorAll('[data-del]')) {
+    b.onclick = async () => {
+      if (!confirm('Delete this message?')) return;
+      try {
+        await api('admin/feedback/delete', { method: 'POST', body: { ids: [Number(b.dataset.del)] } });
+        toast('Deleted.');
+        showFeedback();
+      } catch (e) {
+        toast(`Could not delete: ${e.code}`);
+      }
+    };
   }
 }
 

@@ -141,3 +141,10 @@ details summary { cursor: pointer; color: var(--muted); font-size: .9rem; margin
 .list .date { color: var(--muted); font-size: .8rem; }
 .newbtn { width: 100%; padding: 12px; font-weight: 700; margin: 0 0 14px; }
 .warn { color: var(--bad); font-size: .9rem; margin: 4px 0 0; }
+
+/* Readers' feedback */
+.list.fb li { align-items: flex-start; cursor: default; }
+.list.fb .msg { white-space: pre-wrap; margin-top: 4px; }
+table.liked { width: 100%; border-collapse: collapse; }
+table.liked th, table.liked td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+table.liked th:not(:first-child), table.liked td:not(:first-child) { text-align: right; width: 3.5em; }

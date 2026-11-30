@@ -7,5 +7,9 @@
     "directory": ".",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
-  }
+  },
+  // Readers' reactions and feedback (free D1 database).
+  "d1_databases": [
+    { "binding": "DB", "database_name": "gopal-bhar-golpo-readers" }
+  ]
 }

@@ -3,6 +3,7 @@
 //
 //   GET  /api/session   who is signed in + the latest commit of the data
 //   POST /api/publish   save changed files to GitHub in one commit
+//   Readers' reactions and feedback: see readers.js (D1 database, binding DB).
 //
 // Sign-in: Cloudflare Access (email code) protects /admin and /api. This code
 // checks the Access token itself as well, so the API stays closed even if
@@ -23,6 +24,8 @@
 // change, then writes them to GitHub. That keeps it inside Cloudflare's free
 // CPU limit.
 
+import { readerRoute, adminReaderRoute, ReaderError } from './readers.js';
+
 const DEFAULT_REPO = 'rkpandahappy-eng/gopal-bhar-golpo';
 const BRANCH = 'main';
 
@@ -37,6 +40,9 @@ export async function onRequest(context) {
   const { request, env, params } = context;
   const route = [].concat(params.route || []).join('/');
   try {
+    // Readers' reactions and feedback need no sign-in.
+    const forReaders = await readerRoute(route, request, env);
+    if (forReaders) return forReaders;
     const user = await authenticate(request, env);
     if (!user) {
       return json({ error: 'not_signed_in', auth: authMode(env) }, 401);
@@ -48,8 +54,14 @@ export async function onRequest(context) {
       checkSameOrigin(request);
       return await publish(request, env);
     }
+    if (route.startsWith('admin/')) {
+      if (request.method !== 'GET') checkSameOrigin(request);
+      const forAdmin = await adminReaderRoute(route, request, env);
+      if (forAdmin) return forAdmin;
+    }
     return json({ error: 'not_found' }, 404);
   } catch (e) {
+    if (e instanceof ReaderError) return json({ error: e.code }, e.status);
     const status = e instanceof ApiError ? e.status : 500;
     return json(
       { error: e instanceof ApiError ? e.code : 'server_error', detail: e.message, ...e.extra },
