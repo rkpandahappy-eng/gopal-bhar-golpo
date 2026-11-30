@@ -4,6 +4,7 @@
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const app = $('#app');
+const BN_UI = false; // admin labels in English; set true for Bengali labels
 const FIRST_ID = 1001; // ids below this belong to stories inside the app
 const GROUPS = [
   ['fun', 'মজার গল্প', 'Funny'],
@@ -100,7 +101,7 @@ function showSignIn(mode) {
     return;
   }
   app.innerHTML = `<form class="card" id="signin">
-      <h1>সাইন ইন <span class="muted small">Sign in</span></h1>
+      <h1>Sign in</h1>
       <div class="field"><label for="pw">Admin password</label>
       <input type="password" id="pw" autocomplete="current-password" required></div>
       <button class="primary" type="submit">Sign in</button>
@@ -143,12 +144,12 @@ function showList() {
   const list = [...S.data[lang].stories].sort((a, b) => b.id - a.id);
   const groupName = (g) => (GROUPS.find((x) => x[0] === g) || [, g])[1];
   app.innerHTML = `
-    <div class="hint">${lang === 'bn'
+    <div class="hint">${BN_UI
       ? 'এখানে যোগ করা গল্প সবার অ্যাপে উপরে ‘নতুন’ চিহ্ন সহ দেখা যাবে। অ্যাপের ভেতরের পুরনো গল্প এখানে দেখা যায় না।'
       : 'Stories added here appear at the top of everyone\'s app with a NEW badge. Stories built into the app are not listed here.'}</div>
-    <button class="primary newbtn" id="add">➕ ${lang === 'bn' ? 'নতুন গল্প যোগ করুন' : 'Add a new story'}</button>
+    <button class="primary newbtn" id="add">➕ ${BN_UI ? 'নতুন গল্প যোগ করুন' : 'Add a new story'}</button>
     <div class="card">
-      <h2>${lang === 'bn' ? 'অনলাইন গল্প' : 'Online stories'} <span class="badge">${list.length}</span></h2>
+      <h2>${BN_UI ? 'অনলাইন গল্প' : 'Online stories'} <span class="badge">${list.length}</span></h2>
       ${list.length ? `<ul class="list">${list.map((s) => `
         <li data-id="${s.id}">
           ${s.art ? `<img class="thumb" src="${h(raw(s.art))}" alt="">` : '<div class="thumb"></div>'}
@@ -156,7 +157,7 @@ function showList() {
           <div class="date">#${s.id} · ${h(s.added || '')} · ${(s.tags || []).map(groupName).map(h).join(', ')}</div></div>
           <span class="muted">›</span>
         </li>`).join('')}</ul>`
-        : `<p class="muted">${lang === 'bn' ? 'এখনও কোনো অনলাইন গল্প নেই।' : 'No online stories yet.'}</p>`}
+        : `<p class="muted">${BN_UI ? 'এখনও কোনো অনলাইন গল্প নেই।' : 'No online stories yet.'}</p>`}
     </div>`;
   $('#add').onclick = () => showForm(null);
   for (const li of app.querySelectorAll('li[data-id]')) {
@@ -177,37 +178,37 @@ function showForm(story) {
   const s = story || { title: '', paras: [], tags: [] };
   app.innerHTML = `
     <form class="card" id="form">
-      <h1>${story ? (bangla ? 'গল্প বদলান' : 'Edit story') : (bangla ? 'নতুন গল্প' : 'New story')}
+      <h1>${story ? (BN_UI ? 'গল্প বদলান' : 'Edit story') : (BN_UI ? 'নতুন গল্প' : 'New story')}
         <span class="muted small">${story ? `#${story.id}` : ''}</span></h1>
-      <div class="field"><label for="title">${bangla ? 'গল্পের নাম' : 'Title'} (Title)</label>
+      <div class="field"><label for="title">${BN_UI ? 'গল্পের নাম (Title)' : 'Title'}</label>
         <input type="text" id="title" value="${h(s.title)}" required maxlength="120"></div>
-      <div class="field"><label for="text">${bangla ? 'গল্প — প্রতিটি অনুচ্ছেদ নতুন লাইনে' : 'Story — one paragraph per line'}</label>
+      <div class="field"><label for="text">${BN_UI ? 'গল্প — প্রতিটি অনুচ্ছেদ নতুন লাইনে' : 'Story — one paragraph per line'}</label>
         <textarea id="text" class="story" required>${h(s.paras.join('\n\n'))}</textarea>
         <p class="muted small" id="count"></p><p class="warn" id="latin" hidden></p></div>
-      <div class="field"><label>${bangla ? 'গল্পের দল (হোম পাতায়)' : 'Groups (on the home screen)'}</label>
+      <div class="field"><label>${BN_UI ? 'গল্পের দল (হোম পাতায়)' : 'Groups (on the home screen)'}</label>
         <div class="groups">${GROUPS.map(([id, o, e]) => `
-          <label class="check"><input type="checkbox" name="g" value="${id}" ${(s.tags || []).includes(id) ? 'checked' : ''}> ${bangla ? o : e}</label>`).join('')}</div></div>
-      <div class="field"><label>${bangla ? 'ছবি (ইচ্ছে হলে)' : 'Picture (optional)'}</label>
+          <label class="check"><input type="checkbox" name="g" value="${id}" ${(s.tags || []).includes(id) ? 'checked' : ''}> ${BN_UI ? o : e}</label>`).join('')}</div></div>
+      <div class="field"><label>${BN_UI ? 'ছবি (ইচ্ছে হলে)' : 'Picture (optional)'}</label>
         <div class="photo">
           <img id="pic" class="square" alt="" ${s.art ? `src="${h(raw(s.art))}"` : 'hidden'}>
           <div><input type="file" id="file" accept="image/*">
-          <p class="muted small">${bangla ? 'চৌকো করে কাটা হবে। ছবি না দিলে গল্প বলা গোপালের ছবি দেখাবে।' : 'Cropped to a square. Without a picture the app shows Gopal telling a story.'}</p>
-          ${s.art ? `<label class="check"><input type="checkbox" id="nopic"> ${bangla ? 'ছবি সরান' : 'Remove picture'}</label>` : ''}</div>
+          <p class="muted small">${BN_UI ? 'চৌকো করে কাটা হবে। ছবি না দিলে গল্প বলা গোপালের ছবি দেখাবে।' : 'Cropped to a square. Without a picture the app shows Gopal telling a story.'}</p>
+          ${s.art ? `<label class="check"><input type="checkbox" id="nopic"> ${BN_UI ? 'ছবি সরান' : 'Remove picture'}</label>` : ''}</div>
         </div></div>
     </form>
-    ${story ? `<button class="danger" id="del">🗑 ${bangla ? 'এই গল্প সরান' : 'Remove this story'}</button>` : ''}
+    ${story ? `<button class="danger" id="del">🗑 ${BN_UI ? 'এই গল্প সরান' : 'Remove this story'}</button>` : ''}
     <div class="actions">
-      <button type="button" id="back">← ${bangla ? 'পিছনে' : 'Back'}</button>
-      <button class="primary" type="button" id="pub">${bangla ? 'প্রকাশ করুন' : 'Publish'} ✓</button>
+      <button type="button" id="back">← ${BN_UI ? 'পিছনে' : 'Back'}</button>
+      <button class="primary" type="button" id="pub">${BN_UI ? 'প্রকাশ করুন' : 'Publish'} ✓</button>
     </div>`;
 
   const text = $('#text');
   const update = () => {
     const paras = toParas(text.value);
-    $('#count').textContent = `${paras.length} ${bangla ? 'অনুচ্ছেদ' : 'paragraphs'} · ${paras.join('').length} ${bangla ? 'অক্ষর' : 'characters'}`;
+    $('#count').textContent = `${paras.length} ${BN_UI ? 'অনুচ্ছেদ' : 'paragraphs'} · ${paras.join('').length} ${BN_UI ? 'অক্ষর' : 'characters'}`;
     const latin = bangla && /[A-Za-z]{3,}/.test(text.value + $('#title').value);
     $('#latin').hidden = !latin;
-    $('#latin').textContent = 'ইংরেজি অক্ষর আছে। Bengali story contains English letters.';
+    $('#latin').textContent = 'This Bengali story contains English letters.';
   };
   update();
   $('#form').addEventListener('input', () => { dirty = true; update(); });
@@ -232,7 +233,7 @@ function showForm(story) {
   $('#pub').onclick = () => save(story);
   if ($('#del')) {
     $('#del').onclick = async () => {
-      if (!confirm(bangla ? `“${story.title}” সরাবেন? এটা সবার অ্যাপ থেকে চলে যাবে।` : `Remove “${story.title}” from everyone's app?`)) return;
+      if (!confirm(BN_UI ? `“${story.title}” সরাবেন? এটা সবার অ্যাপ থেকে চলে যাবে।` : `Remove “${story.title}” from everyone's app?`)) return;
       const stories = S.data[lang].stories.filter((x) => x.id !== story.id);
       await publish(stories, {}, `Remove ${lang} story ${story.id}: ${story.title}`);
     };
@@ -247,14 +248,14 @@ async function save(story) {
   const paras = toParas($('#text').value);
   const tags = [...document.querySelectorAll('input[name=g]:checked')].map((c) => c.value);
   const errors = [];
-  if (!title) errors.push(bangla ? 'গল্পের নাম লিখুন।' : 'Write a title.');
-  if (paras.length < 2) errors.push(bangla ? 'অন্তত দুটি অনুচ্ছেদ লিখুন।' : 'Write at least two paragraphs.');
+  if (!title) errors.push(BN_UI ? 'গল্পের নাম লিখুন।' : 'Write a title.');
+  if (paras.length < 2) errors.push(BN_UI ? 'অন্তত দুটি অনুচ্ছেদ লিখুন।' : 'Write at least two paragraphs.');
   if (S.data[lang].stories.some((x) => x.title === title && x.id !== story?.id)) {
-    errors.push(bangla ? 'এই নামে গল্প আগে থেকেই আছে।' : 'A story with this title already exists.');
+    errors.push(BN_UI ? 'এই নামে গল্প আগে থেকেই আছে।' : 'A story with this title already exists.');
   }
   if (errors.length) return toast(errors.join(' '));
   if (bangla && /[A-Za-z]{3,}/.test(title + paras.join(''))
-      && !confirm('গল্পে ইংরেজি অক্ষর আছে। তবুও প্রকাশ করবেন?')) return;
+      && !confirm('This Bengali story contains English letters. Publish anyway?')) return;
 
   const stories = [...S.data[lang].stories];
   const id = story ? story.id : Math.max(FIRST_ID - 1, ...stories.map((x) => x.id)) + 1;
@@ -291,7 +292,7 @@ async function publish(stories, images, message) {
     S.sha = res.sha;
     S.data[lang] = { stories };
     dirty = false;
-    toast(lang === 'bn'
+    toast(BN_UI
       ? '✓ প্রকাশিত হল। ৫–১০ মিনিটে সবার অ্যাপে দেখা যাবে।'
       : '✓ Published. It reaches everyone\'s app in 5–10 minutes.', 7000);
     showList();
