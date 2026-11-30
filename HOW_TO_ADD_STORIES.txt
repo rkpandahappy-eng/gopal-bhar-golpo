@@ -10,16 +10,15 @@ EASIEST: THE ADMIN PANEL
 ------------------------
 Open  https://gopal-bhar-golpo.rkpandahappy.workers.dev/admin/  and sign in
 with your admin password.
-  - "নতুন গল্প যোগ করুন" (Add a new story): write the title, paste the story
-    (one paragraph per line), tick its groups (মজার গল্প, নীতির গল্প,
-    রাজা ও গোপাল, গ্রামের জীবন), add a picture if you like, press
-    "প্রকাশ করুন" (Publish).
+  - "Add a new story": write the title, paste the story in Bengali
+    (one paragraph per line), tick its groups (Funny, Moral, King and Gopal,
+    Village life), add a picture if you like, press "Publish".
   - Tap a story in the list to change it or remove it.
   - Use the "English stories" tab for the English section.
 Phones get the change in about 5-10 minutes. Every change is saved in the
 GitHub history, so anything can be undone.
 
-ONE-TIME SETUP (about 15 minutes)
+ONE-TIME SETUP (DONE on 30 Nov 2026; kept for reference)
 ---------------------------------
 1) GitHub repo "gopal-bhar-golpo" with these files (Claude can do this).
    Then: repo -> Settings -> Pages -> Branch: main, folder: / (root) -> Save.
@@ -28,7 +27,7 @@ ONE-TIME SETUP (about 15 minutes)
 2) A GitHub key that can change only this website:
    github.com -> your photo -> Settings -> Developer settings ->
    Personal access tokens -> Fine-grained tokens -> Generate new token.
-   Name: gopal-bhar-golpo-admin. Expiration: 1 year (or "No expiration").
+   Name: gopal-bhar-golpo-admin. Expiration: No expiration.
    Repository access: "Only select repositories" -> gopal-bhar-golpo.
    Permissions -> Repository permissions -> Contents: Read and write.
    Generate, and copy the key (you see it only once). Keep it private.
